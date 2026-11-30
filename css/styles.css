@@ -466,3 +466,6 @@ dialog::backdrop { background: rgba(20, 30, 24, 0.45); backdrop-filter: blur(2px
   .hero-pin { color: var(--resolved-text); }
   .pin-check, .hero-calles path, .hero-avenidas path { stroke-dashoffset: 0; }
 }
+
+.ev-pin { background: none; border: 0; }
+.ev-pin svg { display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
