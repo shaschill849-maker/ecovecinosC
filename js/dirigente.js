@@ -456,7 +456,7 @@ EV.views.dirigente = (function () {
       root.querySelector('#zl').innerHTML = '<ul class="item-list">' + lista.map(r => `<li class="item">
         <img class="thumb" src="${r.photo.dataUrl}" alt="Foto del reporte ${esc(r.id)}">
         <div class="item-main"><strong>${esc(r.id)}</strong> ${EV.ui.badge(r.status)}<br>
-          <span class="text-muted">${U.fmtDateTime(r.createdAt)} - ${esc(S.zoneById(r.zone).name)} - ${r.thread.length} comentario(s)</span>
+          <span class="text-muted">${U.fmtDateTime(r.createdAt)} - ${esc(S.placeName(r))} - ${r.thread.length} comentario(s)</span>
         </div>
         <button class="btn btn-secondary btn-sm" data-thread="${r.id}">Comentarios</button>
       </li>`).join('') + '</ul>';

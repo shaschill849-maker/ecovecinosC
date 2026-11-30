@@ -23,6 +23,25 @@ EV.geo = (function () {
     return { lat: ubicacion.lat, lng: ubicacion.lng, exact: ubicacion.exact, demo: ubicacion.demo };
   }
 
+  function reverse(lat, lng) {
+    const control = new AbortController();
+    const corte = setTimeout(() => control.abort(), 6000);
+    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=es&lat=' + lat + '&lon=' + lng;
+    return fetch(url, { signal: control.signal })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d) return null;
+        const a = d.address || {};
+        const distrito = a.suburb || a.city_district || a.neighbourhood || a.town || a.village || a.county;
+        const ciudad = a.city || a.state;
+        const partes = [distrito, ciudad].filter((p, i, todo) => p && todo.indexOf(p) === i);
+        if (partes.length) return partes.join(', ');
+        return d.display_name ? d.display_name.split(',').slice(0, 2).join(',').trim() : null;
+      })
+      .catch(() => null)
+      .finally(() => clearTimeout(corte));
+  }
+
   function fueraDeZona() {
     if (ubicacion.demo) return false;
     let menor = Infinity;
@@ -37,5 +56,5 @@ EV.geo = (function () {
     ubicacion = { lat: LIMA.lat, lng: LIMA.lng, exact: false, demo: true };
   }
 
-  return { request, get, fueraDeZona, usarDemo };
+  return { request, get, fueraDeZona, reverse, usarDemo };
 })();

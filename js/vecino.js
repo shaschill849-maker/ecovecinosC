@@ -62,7 +62,7 @@ EV.views.vecino = (function () {
         <img class="detail-photo" src="${r.photo.dataUrl}" alt="Foto del foco de basura del reporte ${esc(r.id)}">
         <dl class="dl">
           <dt>Estado</dt><dd aria-live="polite">${EV.ui.badge(r.status)} <span class="text-muted">Se actualiza automáticamente.</span></dd>
-          <dt>Zona</dt><dd>${esc(zona.name)} (${U.fmtCoords(r.lat, r.lng)})</dd>
+          <dt>Zona</dt><dd>${esc(S.placeName(r))} (${U.fmtCoords(r.lat, r.lng)})</dd>
           <dt>Enviado</dt><dd>${U.fmtDateTime(r.createdAt)}${r.reserved && mio ? ', reporte reservado' : ''}</dd>
           ${r.tipo ? `<dt>Tipo</dt><dd>${esc(S.TIPOS[r.tipo].label)}</dd>` : ''}
           ${r.tamano ? `<dt>Tamaño</dt><dd>${esc(S.TAMANOS[r.tamano].label)}</dd>` : ''}
@@ -283,7 +283,9 @@ EV.views.vecino = (function () {
       function mostrarCercanos() {
         const zona = S.zoneFor(pin.lat, pin.lng);
         const junta = S.juntaOfZone(zona.id);
-        $('#routeInfo').innerHTML = `Tu reporte se derivará a <strong>${esc(S.MUNI)}</strong> y a la <strong>${esc(junta ? junta.name : 'junta de la zona')}</strong> (${esc(zona.name)}). No necesitas elegirlas.`;
+        $('#routeInfo').innerHTML = junta
+          ? `Tu reporte se derivará a <strong>${esc(S.MUNI)}</strong> y a la <strong>${esc(junta.name)}</strong> (${esc(zona.name)}). No necesitas elegirlas.`
+          : `Tu reporte se derivará a <strong>${esc(S.MUNI)}</strong>. Tu ubicación aún no tiene una junta vecinal vinculada.`;
 
         const cercanos = S.s.reports
           .filter(r => r.status !== 'resolved')
@@ -354,6 +356,11 @@ EV.views.vecino = (function () {
       marcarVisto(r);
       S.save();
       created = { report: r, joined: true };
+            EV.geo.reverse(r.lat, r.lng).then(nombre => {
+        if (!nombre) return;
+        r.place = nombre;
+        S.save();
+      });
       irAlPaso(3);
     }
 
@@ -373,7 +380,7 @@ EV.views.vecino = (function () {
       S.s.reports.push(r);
       marcarVisto(r);
       S.notify('vecino', 'Tu reporte ' + r.id + ' fue registrado correctamente.', r.id);
-      S.notify('municipal', 'Nuevo reporte ' + r.id + ' en ' + zona.name + '.', r.id);
+      S.notify('municipal', 'Nuevo reporte ' + r.id + ' en ' + S.placeName(r) + '.', r.id);
       if (!S.save()) {
         S.s.reports.pop();
         return;
@@ -392,7 +399,7 @@ EV.views.vecino = (function () {
           <h2>${created.joined ? 'Te sumaste al reporte' : 'Reporte enviado'}</h2>
           <p>Tu código de seguimiento es:</p>
           <p class="code">${esc(r.id)}</p>
-          <p class="text-muted">Quedó en tu historial y fue derivado a ${esc(S.MUNI)} y a la ${esc(junta ? junta.name : 'junta de la zona')}.</p>
+          <p class="text-muted">Quedó en tu historial y fue derivado a ${esc(S.MUNI)}${junta ? ' y a la ' + esc(junta.name) : ''}.</p>
           ${r.reserved && !created.joined ? '<p class="text-muted">Reporte reservado: tu nombre no se muestra a otros vecinos.</p>' : ''}
         </div>
         <div class="form-actions confirm-acciones">
@@ -457,7 +464,7 @@ EV.views.vecino = (function () {
         root.querySelector('#nearList').innerHTML = `<p class="status-text">${lista.length} reporte(s) activo(s) a menos de ${U.fmtDist(radio)}.</p><ul class="item-list">` +
           lista.map(x => `<li class="item">
             <div class="item-main"><strong>${esc(x.r.id)}</strong> ${EV.ui.badge(x.r.status)}<br>
-            <span class="text-muted">A ${U.fmtDist(x.d)} - ${esc(S.zoneById(x.r.zone).name)}</span></div>
+            <span class="text-muted">A ${U.fmtDist(x.d)} - ${esc(S.placeName(x.r))}</span></div>
             <button class="btn btn-secondary btn-sm" data-open="${x.r.id}">Ver detalle</button>
           </li>`).join('') + '</ul>';
       } else {
@@ -537,7 +544,7 @@ EV.views.vecino = (function () {
           return `<li class="item">
           <img class="thumb" src="${r.photo.dataUrl}" alt="Foto del reporte ${esc(r.id)}">
           <div class="item-main"><strong>${esc(r.id)}</strong> ${EV.ui.badge(r.status).replace('class="badge', 'class="badge' + cambio)}<br>
-            <span class="text-muted">${U.fmtDateTime(r.createdAt)} - ${esc(S.zoneById(r.zone).name)}<br>${U.fmtCoords(r.lat, r.lng)}${r.reserved ? ' - Reservado' : ''}</span>
+            <span class="text-muted">${U.fmtDateTime(r.createdAt)} - ${esc(S.placeName(r))}<br>${U.fmtCoords(r.lat, r.lng)}${r.reserved ? ' - Reservado' : ''}</span>
           </div>
           <button class="btn btn-secondary btn-sm" data-open="${r.id}">Ver detalle</button>
         </li>`;

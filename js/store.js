@@ -1,5 +1,5 @@
 EV.store = (function () {
-  const KEY = 'ecovecinos.v4';
+  const KEY = 'ecovecinos.v6';
 
   const ZONES = [
     { id: 'z1', name: 'Cercado - Barrios Altos', lat: -12.0464, lng: -77.0306, density: 3 },
@@ -11,6 +11,32 @@ EV.store = (function () {
     { id: 'j2', name: 'Junta Vecinal Alameda' },
     { id: 'j3', name: 'Junta Vecinal Gamarra' }
   ];
+
+  const DISTRITOS = [
+    ['Ancón', -11.7731, -77.1747, 1], ['Ate', -12.0260, -76.9180, 2], ['Barranco', -12.1490, -77.0210, 2],
+    ['Breña', -12.0580, -77.0500, 3], ['Carabayllo', -11.8550, -77.0360, 1], ['Chaclacayo', -11.9750, -76.7660, 1],
+    ['Chorrillos', -12.1680, -77.0160, 2], ['Cieneguilla', -12.0870, -76.7780, 1], ['Comas', -11.9390, -77.0560, 2],
+    ['El Agustino', -12.0440, -77.0000, 3], ['Independencia', -11.9910, -77.0540, 2], ['Jesús María', -12.0705, -77.0517, 2],
+    ['La Molina', -12.0800, -76.9390, 1], ['Lince', -12.0833, -77.0364, 2], ['Los Olivos', -11.9700, -77.0720, 2],
+    ['Lurigancho-Chosica', -11.9400, -76.6990, 1], ['Lurín', -12.2740, -76.8730, 1], ['Magdalena del Mar', -12.0900, -77.0700, 2],
+    ['Miraflores', -12.1190, -77.0300, 1], ['Pachacámac', -12.2310, -76.8570, 1], ['Pucusana', -12.4780, -76.7960, 1],
+    ['Pueblo Libre', -12.0725, -77.0627, 2], ['Puente Piedra', -11.8650, -77.0750, 1], ['Punta Hermosa', -12.3360, -76.8190, 1],
+    ['Punta Negra', -12.3660, -76.7960, 1], ['San Bartolo', -12.3870, -76.7790, 1], ['San Borja', -12.1000, -77.0000, 1],
+    ['San Isidro', -12.0970, -77.0360, 1], ['San Juan de Lurigancho', -11.9770, -77.0080, 3],
+    ['San Juan de Miraflores', -12.1550, -76.9700, 2], ['San Luis', -12.0760, -76.9960, 2],
+    ['San Martín de Porres', -12.0000, -77.0850, 2], ['San Miguel', -12.0780, -77.0830, 2], ['Santa Anita', -12.0460, -76.9710, 2],
+    ['Santa María del Mar', -12.4000, -76.7750, 1], ['Santa Rosa', -11.8000, -77.1650, 1],
+    ['Santiago de Surco', -12.1450, -77.0000, 1], ['Surquillo', -12.1110, -77.0150, 2],
+    ['Villa El Salvador', -12.2130, -76.9330, 2], ['Villa María del Triunfo', -12.1650, -76.9400, 2]
+  ];
+  DISTRITOS.forEach((d, i) => {
+    ZONES.push({ id: 'z' + (i + 4), name: d[0], lat: d[1], lng: d[2], density: d[3] });
+    JUNTAS.push({ id: 'j' + (i + 4), name: 'Junta Vecinal ' + d[0] });
+  });
+
+  const SIN_ZONA = { id: 'z0', name: 'Otra ubicación', lat: 0, lng: 0, density: 1 };
+  const ZONA_MAX = 8000; 
+
   const MUNI = 'Municipalidad (demo)';
   const USER = 'vecino-demo';
   const VECINOS = [
@@ -202,7 +228,7 @@ EV.store = (function () {
       settings: {
         overdueHours: { Alta: 24, Media: 72, Baja: 168 },
         requestHours: { limpieza: 48, carteleria: 72, otro: 96 },
-        zoneJunta: { z1: 'j1', z2: 'j2', z3: 'j3' },
+        zoneJunta: Object.fromEntries(ZONES.map(z => [z.id, 'j' + z.id.slice(1)])),
         geoConsent: false,
         geoPermitido: false,
         points: {}
@@ -240,11 +266,16 @@ EV.store = (function () {
         mejor = zona;
       }
     });
-    return mejor;
+    return menor <= ZONA_MAX ? mejor : SIN_ZONA;
   }
 
   function zoneById(id) {
-    return ZONES.find(z => z.id === id);
+    return id === 'z0' ? SIN_ZONA : ZONES.find(z => z.id === id);
+  }
+
+  function placeName(r) {
+    if (r.place) return r.place;
+    return r.zone === 'z0' ? EV.util.fmtCoords(r.lat, r.lng) : zoneById(r.zone).name;
   }
 
   function juntaById(id) {
@@ -336,7 +367,7 @@ EV.store = (function () {
     ZONES, JUNTAS, MUNI, TIPOS, TAMANOS, FASES, SOL_TIPOS, SOL_ESTADOS, USER,
     get s() { return state; },
     save, reset, nextId, notify, quitarAvisos, addMessage,
-    zoneFor, zoneById, juntaById, juntaOfZone, vecinosDeZona, vecinoById, reportsOfJunta,
+    zoneFor, zoneById, placeName, juntaById, juntaOfZone, vecinosDeZona, vecinoById, reportsOfJunta,
     clusters, priority, isOverdue, overdueSolicitud
   };
 })();

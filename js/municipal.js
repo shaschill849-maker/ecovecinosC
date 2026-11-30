@@ -146,7 +146,7 @@ EV.views.municipal = (function () {
         </div>
         <p>${EV.ui.prioridad(p, r.override)}</p>
         <dl class="dl">
-          <dt>Zona</dt><dd>${esc(zona.name)}, ${esc(junta ? junta.name : 'sin junta')}</dd>
+          <dt>Zona</dt><dd>${esc(S.placeName(r))}, ${esc(junta ? junta.name : 'sin junta')}</dd>
           <dt>Ubicación</dt><dd>${U.fmtCoords(r.lat, r.lng)}</dd>
           <dt>Enviado</dt><dd>${U.fmtDateTime(r.createdAt)} - ${origen}</dd>
         </dl>
@@ -441,7 +441,7 @@ EV.views.municipal = (function () {
             <div class="item-main"><strong>${esc(r.id)}</strong> ${EV.ui.badge(r.status)}
               ${S.isOverdue(r) ? '<span class="badge badge--late">Atrasado</span>' : ''}<br>
               ${EV.ui.prioridad(x.p, r.override)}<br>
-              <span class="text-muted">${U.fmtDateTime(r.createdAt)} - ${esc(S.zoneById(r.zone).name)}${grupo && grupo.people > 1 ? ' - ' + grupo.people + ' vecinos reportaron este punto' : ''}</span>
+              <span class="text-muted">${U.fmtDateTime(r.createdAt)} - ${esc(S.placeName(r))}${grupo && grupo.people > 1 ? ' - ' + grupo.people + ' vecinos reportaron este punto' : ''}</span>
             </div>
             <button class="btn btn-secondary btn-sm" data-open="${r.id}">Ver detalle</button>
           </li>`;
@@ -480,7 +480,7 @@ EV.views.municipal = (function () {
       return `<li class="item ${rechazada ? 'item--alerta' : ''}">
         <img class="thumb" src="${r.photo.dataUrl}" alt="Foto de antes del reporte ${esc(r.id)}">
         <div class="item-main"><strong>${esc(r.id)}</strong> ${rechazada ? '<span class="badge badge--late">Nueva foto solicitada</span>' : EV.ui.badge(r.status)}<br>
-          <span class="text-muted">${esc(S.zoneById(r.zone).name)} - ${U.fmtCoords(r.lat, r.lng)}</span>
+          <span class="text-muted">${esc(S.placeName(r))} - ${U.fmtCoords(r.lat, r.lng)}</span>
           ${rechazada ? `<br><span class="text-muted">Motivo del rechazo: ${esc(r.after.note)}</span>` : ''}
         </div>
         ${boton}
